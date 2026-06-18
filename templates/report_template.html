@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ report_title }}</title>
+    
+    <style>
+        /* حقن متغيرات CSS الديناميكية من الإعدادات */
+        :root {
+            --primary-color: {{ print_settings.get('primary_color', '#0d6efd') }};
+            --secondary-color: {{ print_settings.get('secondary_color', '#343a40') }};
+            --font-family: '{{ print_settings.get('font_family', 'Amiri') }}', sans-serif;
+            --font-size-normal: {{ print_settings.get('font_size_normal', '11') }}pt;
+            --font-size-large: {{ print_settings.get('font_size_large', '22') }}pt;
+        }
+
+        /* تحديد الأبعاد الديناميكية للشعار */
+        .header-company-info .logo {
+            max-width: {{ print_settings.get('logo_max_width', '150') }}px;
+            max-height: {{ print_settings.get('logo_max_height', '80') }}px;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ base_path }}/static/css/style.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-company-info">
+            {% if print_settings.get('header_show_logo') == '1' and print_settings.get('company_logo_path_url') %}
+                <img src="{{ print_settings.company_logo_path_url }}" alt="Company Logo" class="logo">
+            {% endif %}
+            <h2>{{ print_settings.get('company_name') }}</h2>
+            <p>{{ print_settings.get('company_address') }}</p>
+        </div>
+        <div class="header-title-box">
+            <h1>{{ report_title }}</h1>
+        </div>
+    </header>
+
+    <div class="report-filters">
+        <strong>فلاتر التقرير:</strong>
+        {% for key, value in filters.items() %}
+            <span> | {{ key }}: {{ value }}</span>
+        {% endfor %}
+        <p class="print-date">تاريخ الطباعة: {{ print_date }}</p>
+    </div>
+
+    <main>
+        <table>
+            <thead>
+                <tr>
+                    {% for header in table_headers %}
+                        <th>{{ header }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data_rows %}
+                <tr>
+                    {% for cell in row %}
+                        <td>{{ cell }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+
+    {% if summary_data %}
+    <div class="report-summary">
+        <h3>ملخص التقرير</h3>
+        {% for key, value in summary_data.items() %}
+            <p><span>{{ key }}:</span> <span>{{ value }}</span></p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <footer class="main-footer">
+        <p>{{ print_settings.get('invoice_footer', 'شكراً لتعاملكم معنا.') }}</p>
+        <div>
+            {% if print_settings.get('company_phone') %}<span>{{ print_settings.get('company_phone') }} | </span>{% endif %}
+            {% if print_settings.get('company_website') %}<span>{{ print_settings.get('company_website') }}</span>{% endif %}
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ doc.title }}</title>
+    
+    <style>
+        /* حقن متغيرات CSS الديناميكية من الإعدادات */
+        :root {
+            --primary-color: {{ print_settings.get('primary_color', '#0d6efd') }};
+            --secondary-color: {{ print_settings.get('secondary_color', '#343a40') }};
+            --font-family: '{{ print_settings.get('font_family', 'Amiri') }}', sans-serif;
+            --font-size-normal: {{ print_settings.get('font_size_normal', '11') }}pt;
+            --font-size-large: {{ print_settings.get('font_size_large', '22') }}pt;
+        }
+
+        /* تحديد الأبعاد الديناميكية للشعار */
+        .header-company-info .logo {
+            max-width: {{ print_settings.get('logo_max_width', '150') }}px;
+            max-height: {{ print_settings.get('logo_max_height', '80') }}px;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ base_path }}/static/css/style.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-company-info">
+            {% if print_settings.get('header_show_logo') == '1' and print_settings.get('company_logo_path_url') %}
+                <img src="{{ print_settings.company_logo_path_url }}" alt="Company Logo" class="logo">
+            {% endif %}
+            <h2>{{ print_settings.get('company_name') }}</h2>
+            <p>{{ print_settings.get('company_address') }}</p>
+        </div>
+        <div class="header-title-box">
+            <h1>{{ doc.title }}</h1>
+        </div>
+    </header>
+
+    <section class="details-section">
+        <div class="customer-details">
+            <h3>بيانات العميل</h3>
+            <p><strong>الاسم:</strong> {{ customer.name }}</p>
+            <p><strong>العنوان:</strong> {{ customer.address }}</p>
+            <p><strong>الهاتف:</strong> {{ customer.phone }}</p>
+        </div>
+        <div class="invoice-meta">
+            <h3>معلومات المستند</h3>
+            <p><strong>الرقم:</strong> {{ doc.number }}</p>
+            <p><strong>التاريخ:</strong> {{ doc.date }}</p>
+            {% if doc.due_date %}<p><strong>تاريخ الاستحقاق:</strong> {{ doc.due_date }}</p>{% endif %}
+            {% if doc.expiry_date %}<p><strong>تاريخ الانتهاء:</strong> {{ doc.expiry_date }}</p>{% endif %}
+            {% if doc.vendor_bill_number %}<p><strong>مرجع المورد:</strong> {{ doc.vendor_bill_number }}</p>{% endif %}
+            {% if doc.warehouse_name %}<p><strong>المخزن:</strong> {{ doc.warehouse_name }}</p>{% endif %}
+        </div>
+    </section>
+
+    <main>
+        <table>
+            <thead>
+                <tr>
+                    <th>م</th>
+                    <th>البيان</th>
+                    <th>الكمية</th>
+                    <th>الوحدة</th>
+                    <th>سعر الوحدة</th>
+                    {% if doc.show_landed_cost %}
+                    <th>التكلفة النهائية</th>
+                    {% endif %}
+                    <th>الإجمالي</th>
+                </tr>
+                </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ item.description or item.item_name }} {% if item.item_code %}({{ item.item_code }}){% endif %}</td>
+                    <td>{{ ("%.2f"|format(item.quantity_in_selected_unit))|replace('.00', '') }}</td>
+                    <td>{{ item.unit_name }}</td>
+                    <td>{{ ("%.2f"|format(item.price_in_selected_unit))|replace('.00', '') }}</td>
+                    {% if doc.show_landed_cost %}
+                    <td>{{ ("%.2f"|format(item.landed_unit_cost))|replace('.00', '') }}</td>
+                    {% endif %}
+                    <td>{{ ("%.2f"|format(item.total_line_amount))|replace('.00', '') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+
+    <section class="summary-section">
+        <div class="notes-signature">
+            <h4>ملاحظات:</h4>
+            <p>{{ doc.notes or '- لا يوجد -' }}</p>
+            <br><br>
+            <h4>توقيع البائع</h4>
+            <p>...........................</p>
+        </div>
+        
+        {% if doc.total_amount is defined and doc.total_amount > 0 %}
+        <div class="totals-summary">
+            <p><span>المجموع الفرعي:</span> <span>{{ ("%.2f"|format(doc.subtotal_amount))|replace('.00', '') }}</span></p>
+            <p><span>إجمالي الخصم:</span> <span>{{ ("%.2f"|format(doc.discount_amount))|replace('.00', '') }}</span></p>
+            
+            <p class="grand-total"><span>الإجمالي الكلي:</span> <span>{{ ("%.2f"|format(doc.total_amount))|replace('.00', '') }}</span></p>
+        </div>
+        {% endif %}
+    </section>
+
+    <footer class="main-footer">
+        <p>{{ print_settings.get('invoice_footer', 'شكراً لتعاملكم معنا.') }}</p>
+        <div>
+            {% if print_settings.get('company_phone') %}<span>{{ print_settings.get('company_phone') }} | </span>{% endif %}
+            {% if print_settings.get('company_website') %}<span>{{ print_settings.get('company_website') }}</span>{% endif %}
+        </div>
+    </footer>
+</body>
+</html>

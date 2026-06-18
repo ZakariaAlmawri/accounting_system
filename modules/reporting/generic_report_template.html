@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ report.report_title }}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap');
+        body { font-family: 'Amiri', sans-serif; margin: 20px; background-color: #f4f7f6; color: #333; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .header { text-align: center; border-bottom: 3px solid #4A90E2; padding-bottom: 15px; margin-bottom: 25px; }
+        .header h1 { color: #333; margin: 0; }
+        .header h2 { color: #555; margin: 5px 0 0; font-weight: 400; font-size: 1.2em; }
+        .header p { color: #777; margin: 5px 0; }
+        .summary-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .summary-card { background: #f8f9fa; border-right: 5px solid #4A90E2; padding: 15px; border-radius: 5px; }
+        .summary-card h3 { margin: 0 0 10px; font-size: 1em; color: #4A90E2; }
+        .summary-card p { margin: 0; font-size: 1.5em; font-weight: 700; color: #333; }
+        .section { margin-bottom: 30px; }
+        .section h2 { color: #4A90E2; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px; font-size: 1.4em; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: right; border: 1px solid #ddd; }
+        thead { background-color: #4A90E2; color: white; }
+        tbody tr:nth-child(even) { background-color: #f9f9f9; }
+        tbody tr:hover { background-color: #f1f1f1; }
+        .footer { text-align: center; margin-top: 30px; padding-top: 15px; border-top: 1px solid #ddd; color: #888; font-size: 0.9em; }
+        .chart-container { text-align: center; margin-bottom: 25px; }
+        .chart-container img { max-width: 100%; border: 1px solid #ddd; padding: 5px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ company_name }}</h1>
+            <h2>{{ report.report_title }}</h2>
+            {% if report.start_date and report.end_date %}
+                <p>للفترة من {{ report.start_date }} إلى {{ report.end_date }}</p>
+            {% elif report.as_of_date %}
+                <p>كما في تاريخ {{ report.as_of_date }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="summary-section">
+            {% for key, value in report.items() if not isinstance(value, (list, dict)) and key != 'report_title' and 'date' not in key %}
+                <div class="summary-card">
+                    <h3>{{ key|replace('_', ' ')|title }}</h3>
+                    <p>{{ value|format_number }}</p>
+                </div>
+            {% endfor %}
+        </div>
+        
+        {% if report.charts %}
+        <div class="section">
+            <h2>نظرة بيانية</h2>
+            {% for chart in report.charts %}
+                <div class="chart-container">
+                    <h3>{{ chart.title }}</h3>
+                    <img src="{{ chart.image }}" alt="{{ chart.title }}">
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% for key, value in report.items() %}
+            {% if isinstance(value, list) and value and isinstance(value[0], dict) %}
+                <div class="section">
+                    <h2>{{ key|replace('_', ' ')|title }}</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                {% for header in value[0].keys() %}
+                                    <th>{{ header|replace('_', ' ')|title }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in value %}
+                                <tr>
+                                    {% for cell in row.values() %}
+                                        <td>{{ cell|format_number }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="footer">
+            <p>تاريخ إنشاء التقرير: {{ generation_time }}</p>
+        </div>
+    </div>
+</body>
+</html>

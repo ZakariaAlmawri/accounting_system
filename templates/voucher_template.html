@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ doc.title }}</title>
+    <style>
+        /* --- الإعدادات النهائية والمضغوطة --- */
+        @page {
+            size: A5 landscape;
+            margin: 7mm; /* تقليل الهامش الخارجي أكثر */
+        }
+
+        :root {
+            --primary-color: {{ print_settings.get('primary_color', '#0d6efd') }};
+            --secondary-color: {{ print_settings.get('secondary_color', '#343a40') }};
+            --font-family: '{{ print_settings.get('font_family', 'Amiri') }}', sans-serif;
+        }
+
+        body { 
+            font-family: var(--font-family); 
+            color: var(--secondary-color); 
+            font-size: 9.5pt; /* تصغير طفيف للخط الأساسي */
+        }
+        
+        .voucher-container { 
+            border: 2px solid var(--primary-color); 
+            padding: 6mm; /* تقليل الحشو الداخلي أكثر */
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 2px solid var(--primary-color); 
+            padding-bottom: 4px; /* تقليل المسافة */
+            margin-bottom: 8px; /* تقليل المسافة */
+            flex-shrink: 0;
+        }
+        .header-company-info h2 { margin: 0; font-size: 13pt;}
+        .header-company-info img.logo { max-height: 45px; max-width: 100px; }
+        .header-title-box { padding: 4px 12px; border-radius: 5px; background-color: var(--primary-color); }
+        .header-title-box h1 { color: white; margin: 0; font-size: 15pt; }
+
+        .voucher-details {
+            flex-grow: 1; 
+        }
+
+        .voucher-details p {
+            font-size: 10.5pt;
+            line-height: 1.6;  /* تقليل تباعد الأسطر بشكل كبير */
+            margin: 3px 0; /* تقليل المسافات بين الفقرات بشكل كبير */
+        }
+        .voucher-details span { border-bottom: 1px dotted #555; padding: 0 4px; font-weight: bold; }
+
+        .amount-in-words {
+            padding: 5px;
+            margin: 8px 0;
+            font-size: 10pt;
+            background-color: #f0f0f0; border: 1px solid #ccc; text-align: center; font-weight: bold;
+        }
+        
+        .details-list { margin-top: 5px; padding-right: 15px; font-size: 9.5pt; border-right: 2px solid var(--primary-color); }
+        .details-list p { line-height: 1.5; }
+
+        .currency-details { font-size: 8pt; margin-top: 5px; padding-top: 4px; color: #555; text-align: left; border-top: 1px solid #eee;}
+
+        .signatures {
+            margin-top: auto;
+            padding-top: 10px; /* تقليل المسافة قبل التواقيع */
+            display: flex;
+            justify-content: space-around;
+            font-weight: bold;
+            font-size: 9.5pt;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="voucher-container">
+        <header class="main-header">
+            <div class="header-company-info">
+                {% if print_settings.get('header_show_logo') == '1' and print_settings.get('company_logo_path_url') %}
+                    <img src="{{ print_settings.company_logo_path_url }}" alt="Logo" class="logo">
+                {% endif %}
+                <h2>{{ print_settings.get('company_name') }}</h2>
+            </div>
+            <div class="header-title-box">
+                <h1>{{ doc.title }}</h1>
+            </div>
+        </header>
+
+        <section class="voucher-details">
+            <p style="text-align: left;">رقم السند: <span>{{ voucher.number }}</span></p>
+            <p style="text-align: left;">التاريخ: <span>{{ voucher.date }}</span></p>
+            <p>{{ doc.payee_label }}: <span>{{ voucher.payee_name }}</span></p>
+            <p>مبلغ وقدره: <span>{{ voucher.amount_in_figures }} {{ voucher.currency_symbol }}</span></p>
+            <div class="amount-in-words">فقط {{ voucher.amount_in_words }} لا غير</div>
+
+            <p>وذلك مقابل:</p>
+            <div class="details-list">
+                {% for detail in voucher.details %}
+                    <p>- {{ detail }}</p>
+                {% else %}
+                    <p>- {{ voucher.description }}</p>
+                {% endfor %}
+            </div>
+
+            {% if voucher.is_foreign_currency %}
+            <div class="currency-details">
+                (سعر الصرف: {{ "%.4f"|format(voucher.exchange_rate) }} | المبلغ المعادل: {{ "%.2f"|format(voucher.local_currency_equivalent) }} {{ local_currency_symbol }})
+            </div>
+            {% endif %}
+        </section>
+
+        <footer class="signatures">
+            <div><p>توقيع المحاسب</p><p>....................</p></div>
+            <div><p>{{ doc.signature_label }}</p><p>....................</p></div>
+        </footer>
+    </div>
+</body>
+</html>

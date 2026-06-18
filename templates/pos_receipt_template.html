@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إيصال نقطة بيع</title>
+    <style>
+        body {
+            font-family: '{{ print_settings.get('font_family', 'monospace') }}'; /* خط بعرض ثابت مناسب للإيصالات */
+            font-size: 9pt;
+            color: #000;
+            width: 78mm; /* عرض إيصال الطابعة الحرارية */
+            margin: 1mm;
+        }
+        .center { text-align: center; }
+        .item-row { display: flex; justify-content: space-between; }
+        .item-name { flex-grow: 1; }
+        .item-price { min-width: 60px; text-align: right; }
+        hr { border: none; border-top: 1px dashed #000; }
+    </style>
+</head>
+<body>
+    <div class="center">
+        {% if print_settings.get('header_show_logo') == '1' and print_settings.get('company_logo_path_url') %}
+            <img src="{{ print_settings.company_logo_path_url }}" alt="Logo" style="max-width: 50mm; max-height: 25mm;">
+        {% endif %}
+        <h3>{{ print_settings.get('company_name') }}</h3>
+        <p>{{ print_settings.get('company_address') }}</p>
+        <p>الهاتف: {{ print_settings.get('company_phone') }}</p>
+        <p>الرقم الضريبي: {{ print_settings.get('company_tax_number') }}</p>
+    </div>
+    <hr>
+    <p>رقم الإيصال: {{ receipt.receipt_number }}</p>
+    <p>التاريخ: {{ receipt.receipt_date }}</p>
+    <p>العميل: {{ receipt.customer_name | default('عميل نقدي') }}</p>
+    <p>الموظف: {{ receipt.created_by_username }}</p>
+    <hr>
+    <table>
+        <thead>
+            <tr>
+                <th style="text-align: right;">الصنف</th>
+                <th style="text-align: center;">الكمية</th>
+                <th style="text-align: left;">الإجمالي</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td style="text-align: right;">{{ item.item_name }}</td>
+                <td style="text-align: center;">{{ item.quantity_sold }}</td>
+                <td style="text-align: left;">{{ "%.2f"|format(item.line_total) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <hr>
+    <p>الإجمالي الفرعي: {{ "%.2f"|format(receipt.subtotal_amount) }}</p>
+    <p>الخصم: {{ "%.2f"|format(receipt.total_discount_amount) }}</p>
+    <p>الضريبة: {{ "%.2f"|format(receipt.total_tax_amount) }}</p>
+    <h3>الإجمالي: {{ "%.2f"|format(receipt.total_amount) }}</h3>
+    <hr>
+    <p>المدفوع ({{ receipt.payment_method }}): {{ "%.2f"|format(receipt.amount_paid_cash + receipt.amount_paid_card) }}</p>
+    <p>الباقي: {{ "%.2f"|format(receipt.change_given) }}</p>
+    <hr>
+    <p class="center">{{ print_settings.get('invoice_footer') }}</p>
+</body>
+</html>

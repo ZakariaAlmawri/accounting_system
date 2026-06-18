@@ -1,0 +1,187 @@
+/* static/css/style.css - النسخة المصححة (تحتوي على الأنماط الثابتة فقط) */
+
+/* تعريف الخط المخصص */
+@font-face {
+    font-family: 'Amiri';
+    src: url('../fonts/Amiri-Regular.ttf');
+    font-weight: normal;
+}
+
+@font-face {
+    font-family: 'Amiri';
+    src: url('../fonts/Amiri-Bold.ttf');
+    font-weight: bold;
+}
+
+/* الأنماط العامة تستخدم متغيرات سيتم تعريفها في الـ HTML */
+body {
+    font-family: var(--font-family);
+    font-size: var(--font-size-normal);
+    color: var(--secondary-color);
+    direction: rtl;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* --- Header Section --- */
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    width: 100%;
+    margin-bottom: 30px;
+    color: var(--secondary-color);
+}
+
+.header-company-info {
+    padding: 20px;
+    text-align: right;
+    flex-basis: 60%;
+}
+
+/* أبعاد الشعار ستُحدد ديناميكيًا في الـ HTML */
+.header-company-info .logo {
+    margin-bottom: 10px;
+}
+
+.header-company-info h2 {
+    margin: 0;
+    font-size: 1.5em;
+}
+.header-company-info p {
+    margin: 4px 0 0 0;
+    font-size: 0.9em;
+}
+
+.header-title-box {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 20px;
+    text-align: center;
+    flex-basis: 40%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-title-box h1 {
+    margin: 0;
+    font-size: var(--font-size-large);
+}
+
+/* --- Document Details Section --- */
+.details-section {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 25px;
+    padding: 0 10px 15px 10px;
+    border-bottom: 1px solid #eee;
+}
+.details-section h3 {
+    font-size: 1.1em;
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+}
+.details-section p {
+    margin: 4px 0;
+    font-size: 0.95em;
+}
+
+/* --- Main Content Table --- */
+main table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+main th, main td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: right;
+}
+
+main thead {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+main thead th {
+    font-weight: bold;
+    border-color: var(--primary-color);
+}
+
+main tbody tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+/* --- Totals & Footer Section --- */
+.summary-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-top: 20px;
+    padding: 0 10px;
+}
+
+.totals-summary {
+    width: 350px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    padding: 15px;
+    margin-right: auto;
+}
+
+.totals-summary p {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    font-size: 1.1em;
+}
+
+.totals-summary .grand-total {
+    font-weight: bold;
+    font-size: 1.3em;
+    color: var(--primary-color);
+    border-top: 2px solid #ccc;
+    padding-top: 10px;
+    margin-top: 10px;
+}
+
+.notes-signature {
+    text-align: right;
+    color: #555;
+}
+.notes-signature h4 {
+    margin-bottom: 5px;
+    color: var(--secondary-color);
+}
+.notes-signature p {
+    margin: 2px 0;
+    font-size: 0.9em;
+}
+
+/* --- Footer Bar --- */
+footer.main-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 8px 20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9em;
+}
+
+footer.main-footer p {
+    margin: 0;
+}
+
+/* --- Voucher & Report Specific Styles --- */
+.voucher-box { border: 2px solid var(--primary-color); padding: 20px; margin-top: 20px; border-radius: 5px; }
+.report-filters { background-color: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; margin-bottom: 20px; border-radius: 5px;}
+.report-summary { border: 1px solid #dee2e6; background-color: #f8f9fa; float: left; padding: 15px; border-radius: 5px;}
+.print-date { text-align: left; font-size: 9pt; color: #777; }
